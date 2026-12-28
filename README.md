@@ -70,9 +70,9 @@ To get Techtonic up and running on your local machine, follow these steps:
     DATABASE_URI=mongodb://127.0.0.1/payload-template-blank-3-0
     PAYLOAD_SECRET=YOUR_SECRET_HERE
     NEXT_PUBLIC_SITE_URL=http://localhost:3000
-    AZURE_STORAGE_ACCOUNT_BASEURL="https://example.blob.core.windows.net/"
-    AZURE_STORAGE_CONNECTION_STRING="DefaultEndpointsProtocol=https;AccountName=example;AccountKey=fakekey;EndpointSuffix=core.windows.net"
-    AZURE_STORAGE_CONTAINER_NAME="example"
+    AZ_STORAGE_ACCOUNT_BASEURL="https://example.blob.core.windows.net/"
+    AZ_STORAGE_CONNECTION_STRING="DefaultEndpointsProtocol=https;AccountName=example;AccountKey=fakekey;EndpointSuffix=core.windows.net"
+    AZ_STORAGE_CONTAINER_NAME="example"
     ```
 
     Notes:
@@ -101,9 +101,44 @@ For convenience, here is a quick reference of what each variable is used for:
 - `DATABASE_URI` — MongoDB connection string for Payload CMS.
 - `PAYLOAD_SECRET` — Secret used by Payload for auth and CSRF; choose a long, random value.
 - `NEXT_PUBLIC_SITE_URL` — Public site URL used on the client side.
-- `AZURE_STORAGE_ACCOUNT_BASEURL` — Base URL of your Azure Blob Storage account.
-- `AZURE_STORAGE_CONNECTION_STRING` — Connection string for the Azure Storage account.
-- `AZURE_STORAGE_CONTAINER_NAME` — Container name used for uploads.
+- `AZ_STORAGE_ACCOUNT_BASEURL` — Base URL of your Azure Blob Storage account.
+- `AZ_STORAGE_CONNECTION_STRING` — Connection string for the Azure Storage account.
+- `AZ_STORAGE_CONTAINER_NAME` — Container name used for uploads.
+
+## Uploading Environment Values to GitHub Secrets
+
+To upload selected environment values as repository secrets, install the [GitHub CLI](https://cli.github.com/) and authenticate it:
+
+```powershell
+gh auth login
+Copy-Item .env.github.example .env.github.local
+```
+
+Edit `.env.github.local` and add the values you want to upload in `NAME=VALUE` format. You can copy the needed values from your local `.env` file or paste values retrieved from Azure CLI. Do not include values that should be public; for example, `NEXT_PUBLIC_SITE_URL` is usually better configured as a GitHub Actions variable. The populated `.env.github.local` file is ignored by Git.
+
+Then run the script from the project root, replacing the repository name:
+
+```powershell
+python scripts/sync_github_secrets.py --repo OWNER/REPO
+```
+
+The script uses `gh secret set --env-file` and does not print secret values. GitHub CLI authentication must have permission to manage secrets for the target repository. To use a different file, pass `--env-file PATH`.
+
+To copy only `AZ_STORAGE_CONNECTION_STRING`, `AZ_STORAGE_ACCOUNT_BASEURL`, and `AZ_STORAGE_CONTAINER_NAME` from your local `.env` into `.env.github.local` and upload them, run:
+
+```powershell
+python scripts/sync_github_secrets.py --repo OWNER/REPO --source-env .env
+```
+
+Add `--overwrite-env-file` only if you intend to replace an existing `.env.github.local`.
+
+Alternatively, retrieve the Azure Storage connection string and blob endpoint with Azure CLI, then upload them with the container name you use for the app:
+
+```powershell
+python scripts/sync_github_secrets.py --repo OWNER/REPO --azure-storage-account ACCOUNT --azure-resource-group RESOURCE_GROUP --azure-container-name CONTAINER --overwrite-env-file
+```
+
+The Azure CLI identity needs permission to retrieve the Storage account connection string. The script keeps the connection string out of terminal output.
 
 ## License
 

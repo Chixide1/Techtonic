@@ -13,6 +13,7 @@ import { azureStorage } from '@payloadcms/storage-azure'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+const appName = "techtonic"
 
 export default buildConfig({
   admin: {
@@ -38,7 +39,7 @@ export default buildConfig({
   db: mongooseAdapter({ 
     url: process.env.DATABASE_URI || '',
     connectOptions: {
-      dbName: "techtonic",
+      dbName: appName,
     },
     transactionOptions: false,
   }),
@@ -50,9 +51,9 @@ export default buildConfig({
         media: true,
       },
       allowContainerCreate: true,
-      baseURL: process.env.AZURE_STORAGE_ACCOUNT_BASEURL,
-      connectionString: process.env.AZURE_STORAGE_CONNECTION_STRING,
-      containerName: process.env.AZURE_STORAGE_CONTAINER_NAME,
+      baseURL: process.env.AZ_STORAGE_ACCOUNT_BASEURL,
+      connectionString: process.env.AZ_STORAGE_CONNECTION_STRING,
+      containerName: appName,
     }),
   ],
   indexSortableFields: true,
