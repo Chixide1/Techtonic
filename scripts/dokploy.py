@@ -78,10 +78,10 @@ def main():
         ).raise_for_status()
 
 
-        # client.post(
-        #     "/compose.deploy",
-        #     json={"applicationId": app_id},
-        # ).raise_for_status()
+        client.post(
+            "/compose.deploy",
+            json={"applicationId": app_id},
+        ).raise_for_status()
 
 
 

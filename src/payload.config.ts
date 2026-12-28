@@ -51,7 +51,7 @@ export default buildConfig({
         media: true,
       },
       allowContainerCreate: true,
-      baseURL: process.env.AZ_STORAGE_ACCOUNT_BASEURL,
+      baseURL: `https://${process.env.AZ_STORAGE_ACCOUNT_NAME}.blob.core.windows.net/`,
       connectionString: process.env.AZ_STORAGE_CONNECTION_STRING,
       containerName: appName,
     }),
