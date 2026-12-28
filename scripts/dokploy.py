@@ -78,7 +78,7 @@ def main():
 
 
         client.post(
-            "/compose.deploy",
+            "/application.deploy",
             json={"applicationId": app_id},
         ).raise_for_status()
 
