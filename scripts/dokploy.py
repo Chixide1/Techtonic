@@ -66,10 +66,9 @@ def main():
         if not isinstance(app_env, str) or not app_env.strip():
             raise RuntimeError("Empty env returned from Dokploy; aborting update")
 
-
         merged_env = merge_env(app_env, {
             "AZ_STORAGE_CONNECTION_STRING": conn_str,
-            "NEXT_PUBLIC_SITE_URL": app_host,
+            "NEXT_PUBLIC_SITE_URL": f"https://{app_host}",
         })
 
         client.post(

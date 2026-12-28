@@ -14,6 +14,16 @@ import { azureStorage } from '@payloadcms/storage-azure'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const appName = "techtonic"
+const storageConnectionString = process.env.AZ_STORAGE_CONNECTION_STRING
+const storageAccountName = storageConnectionString
+  ?.split(';')
+  .map((part) => part.trim())
+  .find((part) => part.startsWith('AccountName='))
+  ?.slice('AccountName='.length)
+
+if (!storageConnectionString || !storageAccountName) {
+  throw new Error('Azure Storage connection string is missing or has no AccountName')
+}
 
 export default buildConfig({
   admin: {
@@ -51,8 +61,8 @@ export default buildConfig({
         media: true,
       },
       allowContainerCreate: true,
-      baseURL: `https://${process.env.AZ_STORAGE_ACCOUNT_NAME}.blob.core.windows.net/`,
-      connectionString: process.env.AZ_STORAGE_CONNECTION_STRING,
+      baseURL: `https://${storageAccountName}.blob.core.windows.net/`,
+      connectionString: storageConnectionString,
       containerName: appName,
     }),
   ],
